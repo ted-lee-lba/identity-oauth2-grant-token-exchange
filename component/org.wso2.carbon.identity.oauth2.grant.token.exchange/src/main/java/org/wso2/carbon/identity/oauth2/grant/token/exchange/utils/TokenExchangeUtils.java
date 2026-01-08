@@ -18,6 +18,8 @@
 
 package org.wso2.carbon.identity.oauth2.grant.token.exchange.utils;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.JWSVerifier;
@@ -484,15 +486,9 @@ public class TokenExchangeUtils {
                 // Get the federated identity provider of the user.
                 identityProvider = getIDP(federatedIdPName, accessTokenDO.getAuthzUser().getTenantDomain());
             } else {
-                try {
-                    authenticatedUser.setUserId(accessTokenDO.getAuthzUser().getUserId());
-                    authenticatedUser.setFederatedIdPName(null);
-                } catch (UserIdNotFoundException e) {
-                    handleException("Error while getting user id from the access token data object.", e);
-                }
+                authenticatedUser = accessTokenDO.getAuthzUser();
             }
         }
-
 
         tokenReqMsgCtx.setAuthorizedUser(authenticatedUser);
         populateIdPGroupsAttribute(tokenReqMsgCtx, identityProvider, claimsSet);
@@ -1040,6 +1036,7 @@ public class TokenExchangeUtils {
     private static User getLocalUser(OAuthTokenReqMessageContext tokReqMsgCtx,
                                     Map<String, String> claims) throws IdentityOAuth2Exception {
 
+        log.debug("getLocalUser: Looking up local user with claims: " + claims);
         String tenantDomain = tokReqMsgCtx.getOauth2AccessTokenReqDTO().getTenantDomain();
         AbstractUserStoreManager userStoreManager = getUserStoreManager(tokReqMsgCtx);
         User user = null;
